@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Veux-tu aller en date avec moi ?</title>
+<meta name="claude:search" content="Une invitation romantique et interactive où le bouton Non est impossible à cliquer. Cinq scènes illustrées (lettre, étoiles, marguerite, chat, valse), chacune avec sa façon de faire disparaître le Non. Après le Oui, on choisit l'activité et le moment, puis on copie la réponse. Aussi appelé : demande de rendez-vous, bouton non qui s'enfuit, will you go on a date with me.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;700&family=Yeseva+One&display=swap">
+<style>
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;font:17px/1.5 "Nunito Sans",system-ui,sans-serif;background:#c2183c;overflow-x:clip}
+h1,h2{font-family:"Yeseva One",Georgia,serif;font-weight:400;line-height:1.08;margin:0;text-wrap:balance}
+button,a,input{font:inherit;color:inherit;touch-action:manipulation}
+:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+[hidden]{display:none!important}
+#stage{--bg:#c2183c;--ink:#fff;--yes:#fff;--yesink:#a30f30;--no:#8d0d2a;--noink:#fff;
+ position:relative;height:100%;min-height:600px;overflow:hidden;background:var(--bg);color:var(--ink);user-select:none;-webkit-user-select:none}
+#stage[data-s=etoiles]{--bg:linear-gradient(#0d1d3a 0 30%,#2b4a78 62%,#f0a58c 88%);--yes:#ffe9a8;--yesink:#14264a;--no:#35527f}
+#stage[data-s=marguerite]{--bg:#ffd23f;--ink:#3b2a00;--yes:#d6336c;--yesink:#fff;--no:#fff;--noink:#3b2a00}
+#stage[data-s=chat]{--bg:#17636c;--yes:#ffb59e;--yesink:#3a1408;--no:#0d3f46}
+#stage[data-s=valse]{--bg:#f6c3b4;--ink:#560f2c;--yes:#a3123f;--yesink:#fff;--no:#fff;--noink:#560f2c}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main id="stage" data-s="lettre">
+<style>
+.hero{position:absolute;left:0;bottom:56px;width:100%;height:50%;overflow:visible;pointer-events:none}
+.hero .hit{pointer-events:auto;cursor:pointer}
+.top{position:relative;z-index:2;padding:clamp(24px,5vh,56px) 20px 0;text-align:center;display:grid;justify-items:center;gap:12px}
+h1{font-size:clamp(32px,5.4vw,52px);max-width:17em}
+#say{margin:0;min-height:1.5em;max-width:34em}
+.row{display:flex;gap:24px;margin-top:8px}
+.slot{width:112px;height:52px}
+.b{width:112px;height:52px;border:0;border-radius:26px;font-weight:700;font-size:19px;cursor:pointer}
+#yes{background:var(--yes);color:var(--yesink);transition:transform .4s cubic-bezier(.3,1.4,.5,1)}
+#no{position:absolute;left:0;top:0;z-index:3;background:var(--no);color:var(--noink);pointer-events:none;transition:transform .32s cubic-bezier(.2,.9,.3,1.1),opacity .3s}
+#no.fall{transition:transform .75s cubic-bezier(.5,-.2,.9,.6)}
+#no.star{transition:transform .6s ease-in,opacity .6s ease-in}
+#no.wind{transition:transform .8s cubic-bezier(.3,.6,.3,1)}
+#no.jump{transition:opacity .3s}
+#arm{position:absolute;inset:0;width:100%;height:100%;z-index:4;pointer-events:none}
+#arm line{stroke:#17131c;stroke-width:30;stroke-linecap:round;transition:all .16s ease-out}
+.sway{animation:sway 3.2s ease-in-out infinite alternate;transform-origin:300px 330px}
+@keyframes sway{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
+.tail{animation:tail 1.6s ease-in-out infinite alternate;transform-origin:395px 292px}
+@keyframes tail{from{transform:rotate(-8deg)}to{transform:rotate(12deg)}}
+.letter{animation:up 2.6s ease-in-out infinite alternate}
+@keyframes up{from{transform:translateY(8px)}to{transform:translateY(-8px)}}
+.petal{transition:transform 1.3s ease-in,opacity 1.3s ease-in}
+.petal.off{transform:translate(var(--dx),260px) rotate(200deg);opacity:0}
+.cs{opacity:0;transition:opacity .4s}.cs.on{opacity:1}
+</style>
+<div class="top">
+<h1 id="q">Veux-tu aller en date avec moi ?</h1>
+<p id="say" aria-live="polite">Réfléchis bien. Enfin, pas trop.</p>
+<div class="row"><button class="b" id="yes">Oui</button><span class="slot" id="slot"></span></div>
+</div>
+<div id="art"></div>
+<svg id="arm" aria-hidden="true"><line x1="0" y1="0" x2="0" y2="0" visibility="hidden"/></svg>
+<button class="b" id="no">Non</button>
+
+<style>
+nav{position:absolute;z-index:5;left:0;right:0;bottom:0;height:56px;display:flex;justify-content:center;align-items:center;gap:2px;background:#fff;color:#2b1420}
+nav a{padding:0 clamp(7px,2vw,18px);height:44px;display:flex;align-items:center;border-radius:22px;text-decoration:none;font-size:14px}
+nav a[aria-current]{background:#2b1420;color:#fff;font-weight:700}
+</style>
+<nav id="nav" aria-label="Variantes"></nav>
+</main>
+
+<style>
+#ok{position:fixed;inset:0;z-index:10;overflow:auto;background:#a30f30;color:#fff;padding:24px 16px;display:grid;place-items:center}
+.card{position:relative;z-index:2;width:min(560px,100%);background:#fff;color:#33101c;border-radius:20px;padding:clamp(20px,5vw,36px)}
+.card h2{font-size:clamp(32px,7vw,46px);color:#a30f30}
+#okt:focus{outline:0}.card p{margin:8px 0 0}
+fieldset{border:0;padding:0;margin:20px 0 0}
+legend,.lab{font-weight:700;padding:0;margin-bottom:8px;display:block}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips label{position:relative;cursor:pointer}
+.chips input{position:absolute;opacity:0;inset:0}
+.chips span{display:flex;align-items:center;height:44px;padding:0 16px;border-radius:22px;background:#fde3e8}
+.chips input:checked+span{background:#a30f30;color:#fff}
+.chips input:focus-visible+span{outline:3px solid #33101c;outline-offset:2px}
+.when{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:20px}
+.when input{width:100%;height:48px;font-size:16px;border:2px solid #e7b3bf;border-radius:12px;padding:0 10px;background:#fff;color-scheme:light}
+#msg{margin-top:20px;padding:14px 16px;background:#fff3d6;border-radius:12px;user-select:text}
+.end{display:flex;flex-wrap:wrap;gap:12px;margin-top:16px}
+.end button{height:48px;border:0;border-radius:24px;padding:0 22px;font-weight:700;cursor:pointer}
+#copy{background:#a30f30;color:#fff}#back{background:#fde3e8}
+.h{position:fixed;z-index:1;top:-40px;animation:fall linear infinite;fill:#ff8fa6}
+@keyframes fall{to{transform:translateY(110vh) rotate(260deg)}}
+</style>
+<section id="ok" role="dialog" aria-modal="true" aria-labelledby="okt" hidden>
+<div id="rain" aria-hidden="true"></div>
+<div class="card">
+<h2 id="okt" tabindex="-1">C'est un oui !</h2>
+<p id="oks"></p>
+<fieldset><legend>On fait quoi ?</legend><div class="chips" id="acts"></div></fieldset>
+<div class="when"><div><label class="lab" for="day">Quel jour ?</label><input type="date" id="day"></div><div><label class="lab" for="hour">Quelle heure ?</label><input type="time" id="hour" value="19:30"></div></div>
+<p id="msg"></p>
+<div class="end"><button id="copy">Copier ma réponse</button><button id="back">Revenir</button></div>
+</div>
+</section>
+
+<script>
+{
+// Personnalisation : mets un prénom ici, il s'ajoute à chaque question.
+const PRENOM = '';
+
+const $ = i => document.getElementById(i), R = Math.random, HEART = 'M0 9C-18-6-9-19 0-9 9-19 18-6 0 9Z';
+const stage = $('stage'), yes = $('yes'), no = $('no'), slot = $('slot'), line = document.querySelector('#arm line');
+const WORDS = ['un peu', 'beaucoup', 'passionnément', 'à la folie', 'pas du tout'], PETALS = 14; // 14 pétales : on finit toujours sur « à la folie »
+const SKY = [[300,62],[340,22],[392,28],[408,78],[368,136],[300,190],[232,136],[192,78],[208,28],[260,22]];
+const hero = s => `<svg class="hero" viewBox="0 0 600 400" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${s}</svg>`;
+const seq = (n, f) => Array.from({length: n}, (_, i) => f(i)).join('');
+
+const S = {
+lettre: {nav: 'Lettre', q: 'Veux-tu aller en date avec moi ?', say: 'Réfléchis bien. Enfin, pas trop.', act: 'Dîner aux chandelles', ok: 'Lettre bien reçue, cœur aussi.',
+  miss: ['Presque !', 'Il est timide, ce bouton.', 'Le facteur refuse de livrer ce mot.', 'Encore raté. Le destin insiste.', 'Le « Oui », lui, ne bouge pas.', 'Il a de l\'endurance. Et toi ?'],
+  art: () => hero(`<path d="M-2000 300H2600V900H-2000Z" fill="#94102d"/><ellipse cx="310" cy="372" rx="210" ry="16" fill="#7a0b23"/>
+   <path d="M120 190 300 60 480 190Z" fill="#e88a9c"/><g class="letter"><path d="M150 40H450V300H150Z" fill="#fff8ee"/><path d="M430 40H450V300H430Z" fill="#f3e2d3"/>
+   <path transform="translate(300 92) scale(3)" d="${HEART}" fill="#c2183c"/><path d="M190 146H410M190 168H390M190 190H400" stroke="#d9a9a4" stroke-width="5" stroke-linecap="round"/></g>
+   <path d="M120 190V370H480V190L300 310Z" fill="#ffc2cd"/><path d="M120 370 268 288 300 310 332 288 480 370Z" fill="#ffd8df"/><path d="M480 190V370L332 288Z" fill="#f2a3b2"/>
+   <circle cx="300" cy="312" r="27" fill="#8d0d2a"/><circle cx="298" cy="309" r="22" fill="#d42a50"/><path transform="translate(298 311) scale(1.1)" d="${HEART}" fill="#ffd8df"/>
+   <g transform="translate(545 330)"><path d="M0 40C-6 0 4-40-4-90" stroke="#4d7a3a" stroke-width="7" fill="none"/><path d="M-2-20C20-44 40-34 44-26 30-8 12-8-2-20" fill="#5f9448"/><circle cx="-4" cy="-104" r="30" fill="#ff5d7d"/><path d="M-34-104A30 30 0 0 0 26-104C10-84-18-84-34-104" fill="#d42a50"/><path d="M-20-112C-10-130 10-128 10-112 6-98-12-100-10-110" fill="none" stroke="#a30f30" stroke-width="4"/></g>`),
+  dodge(p) { flee(p); }},
+
+etoiles: {nav: 'Étoiles', q: 'Et si on allait compter les étoiles, toi et moi ?', say: 'La couverture est déjà dans la voiture.', act: 'Nuit à la belle étoile', ok: 'Même les étoiles ont dit oui.',
+  miss: ['Ton « Non » vient de devenir une étoile.', 'Encore une. Fais un vœu.', 'Tiens, ça dessine quelque chose…', 'Le ciel commence à se faire une idée.', 'Continue, c\'est joli.', 'On devine la forme, non ?'],
+  art: () => hero(`${seq(70, () => `<circle cx="${-500 + R()*1600}" cy="${-130 + R()*330}" r="${.7 + R()*1.8}" fill="#fff" opacity="${.35 + R()*.6}"/>`)}
+   <path id="hl" d="M${SKY.map(p => p.join(' ')).join('L')}Z" fill="none" stroke="#ffe9a8" stroke-width="2.5" class="cs"/>
+   ${SKY.map(([x, y]) => `<path class="cs k" transform="translate(${x} ${y})" d="M0-13 3-3 13 0 3 3 0 13-3 3-13 0-3-3Z" fill="#ffe9a8"/>`).join('')}
+   <path d="M-2000 270C-1200 200-500 280-100 240S500 210 800 250 1700 210 2600 260V900H-2000Z" fill="#40547c"/>
+   <path d="M-2000 330C-900 290-200 350 300 306S1400 340 2600 310V900H-2000Z" fill="#122340"/>
+   <path d="M190 322H412L436 340H166Z" fill="#c2415c"/>
+   <path d="M232 330C228 282 244 262 268 262S304 284 302 330Z" fill="#050d1e"/><circle cx="270" cy="243" r="19" fill="#050d1e"/>
+   <path d="M288 330C286 286 300 268 322 268S360 290 358 330Z" fill="#0a1730"/><path d="M294 246C294 224 330 222 332 246 334 266 340 284 334 296H308C302 280 294 266 294 246" fill="#0a1730"/>
+   <path d="M356 318c26-6 34 4 34 12h-36z" fill="#0a1730"/>`),
+  dodge(p) {
+    const i = n % SKY.length, svg = document.querySelector('.hero'), m = svg.getScreenCTM(), o = stage.getBoundingClientRect(), [a, b] = SKY[i];
+    busy = true; no.className = 'b star'; move(a*m.a + m.e - o.left - 56, b*m.d + m.f - o.top - 26, 'scale(.1) rotate(360deg)'); no.style.opacity = 0;
+    later(() => { document.querySelectorAll('.k')[i].classList.add('on');
+      if (i === SKY.length - 1) { $('hl').classList.add('on'); gone('Le ciel a tranché : c\'est un cœur.'); }
+      else { no.className = 'b jump'; flee(p); no.style.opacity = 1; busy = false; } }, 600);
+  }},
+
+marguerite: {nav: 'Marguerite', q: 'Tu m\'aimes assez pour une date ?', say: 'Effeuille la marguerite, ou tente le « Non ».', act: 'Pique-nique au soleil', ok: 'La marguerite avait raison.', miss: [],
+  art: () => hero(`<circle cx="560" cy="20" r="70" fill="#fff0a6"/><path d="M-2000 300C-1000 250-300 330 200 290S1300 330 2600 280V900H-2000Z" fill="#86b84a"/><path d="M-2000 350C-900 310 0 370 500 336S1700 360 2600 330V900H-2000Z" fill="#5f9438"/>
+   <path d="M300 180C312 250 292 320 300 420" stroke="#3f6d25" stroke-width="13" fill="none"/><path d="M302 330C340 270 400 270 424 288 400 330 350 346 302 330" fill="#4d8030"/><path d="M299 360C262 310 214 310 194 326 214 362 256 374 299 360" fill="#3f6d25"/>
+   ${seq(PETALS, i => `<g transform="translate(300 160) rotate(${i*360/PETALS})"><path class="petal hit" style="--dx:${(R()*160 - 80)|0}px" d="M-9-34C-30-90-20-134 0-138 20-134 30-90 9-34Z" fill="${i % 2 ? '#fff' : '#f4f0fb'}" stroke="#ddd3ea" stroke-width="1.5"/></g>`)}
+   <circle cx="300" cy="160" r="42" fill="#c97a00"/><circle cx="297" cy="156" r="38" fill="#f39c12"/><circle cx="290" cy="148" r="22" fill="#ffb93b"/>
+   ${[[60,350,.8],[130,385,.6],[500,365,.7],[555,340,.9],[-120,360,.9],[720,370,.8],[-300,380,.7],[900,350,.8]].map(([x, y, s]) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 0V40" stroke="#3f6d25" stroke-width="4"/>${seq(8, i => `<ellipse cy="-13" rx="6" ry="12" fill="#fff" transform="rotate(${i*45})"/>`)}<circle r="8" fill="#f39c12"/></g>`).join('')}`),
+  dodge(p) { pluck(); if (!no.hidden) { no.className = 'b wind'; flee(p, `rotate(${R()*50 - 25}deg)`); } }},
+
+chat: {nav: 'Chat', q: 'Un café avec moi ? Le chat est d\'accord.', say: 'Il surveille les réponses, d\'ailleurs.', act: 'Café et gâteau', ok: 'Le chat approuve en ronronnant.',
+  miss: ['Oups. C\'était sur sa table.', 'Il n\'a pas l\'air désolé.', 'Les chats font ça, on n\'y peut rien.', 'Il te regarde droit dans les yeux.', 'Il pourrait faire ça toute la nuit.', 'Le « Oui », il n\'y touche pas.'],
+  art: () => hero(`<path d="M40-60H560V250H40Z" fill="#0d3f46"/><path d="M54-46H292V250H54ZM308-46H546V250H308Z" fill="#f3a66b"/><circle cx="430" cy="110" r="46" fill="#ffe0a3"/><path d="M54 190 110 140 160 180 220 120 292 190V250H54ZM308 200 370 160 440 205 500 165 546 190V250H308Z" fill="#b0583f"/>
+   <path d="M-2000 292H2600V318H-2000Z" fill="#fff0dc"/><path d="M-2000 318H2600V900H-2000Z" fill="#d9a77c"/>
+   <path class="tail" d="M385 288C450 300 470 240 440 206" stroke="#17131c" stroke-width="20" stroke-linecap="round" fill="none"/>
+   <path d="M212 300C204 210 236 172 300 172S402 210 392 300Z" fill="#17131c"/><path d="M340 180C392 196 400 250 392 300H352C372 250 366 210 340 180" fill="#2c2536"/>
+   <path d="M234 132 226 56 272 88H328L374 56 366 132C364 176 334 194 300 194S236 176 234 132" fill="#17131c"/><path d="M238 76 262 94 242 112ZM362 76 338 94 358 112Z" fill="#e07a8b"/>
+   <ellipse cx="270" cy="130" rx="15" ry="17" fill="#ffe066"/><ellipse cx="330" cy="130" rx="15" ry="17" fill="#ffe066"/><ellipse cx="270" cy="131" rx="5" ry="14" fill="#17131c"/><ellipse cx="330" cy="131" rx="5" ry="14" fill="#17131c"/>
+   <path d="M294 152H306L300 159Z" fill="#e07a8b"/><path d="M300 159C298 170 286 170 284 164M300 159C302 170 314 170 316 164M250 154 212 148M250 161 214 166M350 154 388 148M350 161 386 166" stroke="#cfc6da" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+   <path d="M246 188C280 202 320 202 354 188L352 200C320 214 280 214 248 200Z" fill="#c2183c"/><path transform="translate(300 216)" d="${HEART}" fill="#ffd23f"/><ellipse cx="266" cy="298" rx="24" ry="12" fill="#2c2536"/><ellipse cx="334" cy="298" rx="24" ry="12" fill="#2c2536"/>
+   ${[100, 500].map(x => `<g transform="translate(${x} 0)"><ellipse cy="312" rx="54" ry="8" fill="#c58f66"/><path d="M34 262C66 258 64 294 26 292" fill="none" stroke="#ffb59e" stroke-width="8"/><path d="M-40 250H40C40 290 24 310 0 310S-40 290-40 250" fill="#ffb59e"/><path d="M14 250H40C40 290 24 310 0 310 18 296 20 270 14 250" fill="#ef9479"/><ellipse cy="250" rx="40" ry="8" fill="#5b2a1a"/><path d="M-10 232C-20 216 0 208-8 190M12 232C2 216 22 208 14 190" stroke="#fff" stroke-width="4" fill="none" opacity=".75" stroke-linecap="round"/></g>`).join('')}`),
+  dodge(p) {
+    busy = true;
+    const m = document.querySelector('.hero').getScreenCTM(), o = stage.getBoundingClientRect(), side = x + 56 > o.width/2 ? 1 : -1;
+    const a = (300 + side*62)*m.a + m.e - o.left, b = 236*m.d + m.f - o.top, set = (k, v) => line.setAttribute(k, v);
+    line.style.transition = 'none'; line.style.strokeWidth = 34*m.a; set('x1', a); set('y1', b); set('x2', a); set('y2', b); set('visibility', 'visible');
+    const tx = x + 56 - side*30, ty = y + 40;
+    anim(t => { set('x2', a + (tx - a)*t); set('y2', b + (ty - b)*t); }, 130, () => {
+      no.className = 'b fall'; move(x + side*o.width*.45, o.height + 120, `rotate(${side*300}deg)`);
+      anim(t => { set('x2', tx + (a - tx)*t); set('y2', ty + (b - ty)*t); }, 380, () => set('visibility', 'hidden'));
+    });
+    later(() => { no.className = 'b jump'; no.style.opacity = 0; flee(p); later(() => { no.style.opacity = 1; busy = false; }, 60); }, 1100);
+  }},
+
+valse: {nav: 'Valse', q: 'M\'accordes-tu cette danse, puis un dîner ?', say: 'Je promets de ne marcher que sur mes pieds.', act: 'Soirée dansante', ok: 'La musique peut commencer.',
+  miss: ['Un, deux, trois… et on échange.', 'Les boutons aussi savent danser.', 'Tu mènes, mais le « Oui » suit mieux.', 'Et on tourne encore !', 'Belle pirouette.', 'Le « Non » a perdu le rythme.'],
+  art: () => hero(`${[-300, -40, 640, 900].map(x => `<path d="M${x - 70} 262V20A70 70 0 0 1 ${x + 70} 20V262Z" fill="#fff1e6"/><path d="M${x - 56} 262V22A56 56 0 0 1 ${x + 56} 22V262Z" fill="#7a1d43"/><circle cx="${x + 16}" cy="60" r="16" fill="#ffe0a3"/><path d="M${x} -34V262M${x - 56} 130H${x + 56}" stroke="#fff1e6" stroke-width="6"/>`).join('')}
+   <path d="M-2000 262H2600V900H-2000Z" fill="#c96f55"/><path d="M-2000 262H2600V272H-2000Z" fill="#fff1e6"/>${seq(15, i => `<path d="M300 100 ${-1500 + i*257} 900" stroke="#b25d45" stroke-width="3" clip-path="url(#fl)"/>`)}<clipPath id="fl"><path d="M-2000 272H2600V900H-2000Z"/></clipPath>
+   <ellipse cx="310" cy="348" rx="190" ry="26" fill="#e9967a"/>
+   <g class="sway"><path d="M238 190 226 340H252L262 230 272 340H298L292 180Z" fill="#241627"/><path d="M222 342c0-10 30-10 32 0zM270 342c0-10 30-10 32 0z" fill="#0f0812"/>
+   <path d="M236 104C250 92 278 92 290 104L296 200H232Z" fill="#33203a"/><path d="M262 96 276 96 272 140Z" fill="#fff"/><path d="M266 100 274 100 271 122Z" fill="#a3123f"/>
+   <circle cx="272" cy="70" r="21" fill="#e2a982"/><path d="M252 78C242 44 268 38 284 46 296 52 290 58 280 58 266 60 262 68 260 82Z" fill="#241627"/>
+   <path d="M322 160C360 200 440 280 446 332 400 352 300 352 256 334 276 280 300 210 306 160Z" fill="#c2183c"/><path d="M322 160C360 200 440 280 446 332 420 344 390 346 372 346 372 280 350 210 322 160" fill="#97102f"/>
+   <path d="M304 108C314 102 330 104 336 112L330 166H302Z" fill="#c2183c"/><path d="M314 96H326V112H314Z" fill="#b9744f"/><circle cx="318" cy="82" r="18" fill="#c98760"/>
+   <path d="M306 72C312 56 340 58 340 82 340 98 334 100 328 98 332 84 322 74 306 72" fill="#4a2013"/><circle cx="342" cy="70" r="11" fill="#4a2013"/>
+   <path d="M286 112 340 134 334 146 280 132Z" fill="#241627"/><circle cx="340" cy="140" r="7" fill="#e2a982"/><path d="M238 110 196 96 170 72" stroke="#241627" stroke-width="15" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M308 114C270 128 220 108 172 72" stroke="#c98760" stroke-width="9" fill="none" stroke-linecap="round"/><circle cx="168" cy="69" r="9" fill="#e2a982"/></g>
+   ${[[90,330],[150,366],[470,372],[530,318],[-60,350],[680,360]].map(([a, b], i) => `<path transform="translate(${a} ${b}) rotate(${i*50})" d="M-10 0C-4-10 8-8 10 0 4 8-6 8-10 0" fill="#a3123f"/>`).join('')}`),
+  dodge(p) {
+    const s = slot.getBoundingClientRect(), v = yes.parentNode.getBoundingClientRect(), o = stage.getBoundingClientRect(), d = s.left - v.left;
+    swap = !swap; no.className = 'b wind'; yes.style.transform = swap ? `translateX(${d}px)` : 'none';
+    move((swap ? v.left : s.left) - o.left, s.top - o.top, `rotate(${n % 2 ? 0 : 360}deg)`);
+    busy = true; later(() => busy = false, 260);
+  }}
+};
+
+let cur = 'lettre', n = 0, x = 0, y = 0, busy = false, swap = false, run = 0, plucked = 0, open = false;
+const later = (f, ms) => { const r = run; setTimeout(() => r === run && f(), ms); };
+const anim = (f, ms, end) => { const r = run, t0 = performance.now(), k = t => { if (r !== run) return; const u = Math.min(1, (t - t0)/ms); f(Math.max(0, u)); u < 1 ? requestAnimationFrame(k) : end(); }; requestAnimationFrame(k); };
+const move = (a, b, extra = '') => { x = a; y = b; no.style.transform = `translate(${a}px,${b}px) ${extra}`; };
+const say = t => $('say').textContent = t;
+const gone = t => { no.hidden = slot.hidden = true; busy = true; say(t); };
+const home = () => { const s = slot.getBoundingClientRect(), o = stage.getBoundingClientRect(); move(s.left - o.left, s.top - o.top); };
+
+// Choisit un endroit loin du pointeur, sans couvrir la question ni le Oui.
+function flee(p, extra) {
+  const o = stage.getBoundingClientRect(), bad = [$('q'), $('say'), yes].map(e => e.getBoundingClientRect());
+  let best, top = -1e9;
+  for (let i = 0; i < 40; i++) {
+    const a = 14 + R()*(o.width - 140), b = 14 + R()*(o.height - 140);
+    let s = Math.min(Math.hypot(a + 56 - p.x, b + 26 - p.y), 320) + R()*60;
+    if (bad.some(r => a + 124 > r.left - o.left && a < r.right - o.left + 12 && b + 64 > r.top - o.top && b < r.bottom - o.top + 12)) s -= 900;
+    if (s > top) { top = s; best = [a, b]; }
+  }
+  move(...best, extra);
+}
+function pluck(el) {
+  const left = [...document.querySelectorAll('.petal:not(.off)')];
+  if (!left.length) return;
+  (el || left[R()*left.length|0]).classList.add('off');
+  const w = WORDS[plucked++ % 5];
+  plucked === PETALS ? gone('… à la folie. La marguerite a parlé.') : say(`… ${w}`);
+}
+function dodge(p) {
+  if (busy || no.hidden || open) return;
+  const s = S[cur]; if (s.miss.length) say(s.miss[n % s.miss.length]);
+  s.dodge(p); n++;
+  if (cur !== 'valse') yes.style.transform = `scale(${Math.min(1.35, 1 + n*.04)})`;
+}
+function check(e, pad) {
+  const o = stage.getBoundingClientRect(), p = {x: e.clientX - o.left, y: e.clientY - o.top};
+  if (p.x > x - pad && p.x < x + 112 + pad && p.y > y - pad && p.y < y + 52 + pad) dodge(p);
+}
+// Le Non ignore le pointeur (pointer-events:none) : aucun clic ne peut l'atteindre, même très rapide.
+stage.addEventListener('pointermove', e => check(e, cur === 'valse' ? 10 : 46));
+stage.addEventListener('pointerdown', e => check(e, 12));
+for (const ev of ['focus', 'click']) no.addEventListener(ev, () => dodge({x: x + 56, y: y + 26}));
+
+function show(s) {
+  cur = S[s] ? s : 'lettre'; run++; n = plucked = 0; busy = swap = false;
+  stage.dataset.s = cur; line.setAttribute('visibility', 'hidden'); yes.style.transform = 'none';
+  const q = S[cur].q; $('q').textContent = PRENOM ? `${PRENOM}, ${q[0].toLowerCase()}${q.slice(1)}` : q; say(S[cur].say);
+  $('art').innerHTML = S[cur].art();
+  document.querySelectorAll('.petal').forEach(e => e.onclick = () => e.classList.contains('off') || pluck(e));
+  document.querySelectorAll('#nav a').forEach(a => a.hash === '#' + cur ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  no.hidden = slot.hidden = false; no.className = 'b jump'; no.style.opacity = 1; home();
+}
+$('nav').innerHTML = Object.entries(S).map(([k, s]) => `<a href="#${k}">${s.nav}</a>`).join('');
+$('acts').innerHTML = [...Object.values(S).map(s => s.act), 'Surprise'].map((a, i) => `<label><input type="radio" name="act" id="act${i}" value="${a}"><span>${a}</span></label>`).join('');
+$('rain').innerHTML = seq(22, i => `<svg class="h" width="34" height="34" viewBox="-17 -17 34 34" style="left:${i*4.6}%;animation-duration:${4 + R()*5}s;animation-delay:${-R()*8}s;opacity:${.4 + R()*.6}"><path d="${HEART}"/></svg>`);
+
+const pad = v => String(v).padStart(2, '0'), iso = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const sat = new Date(); $('day').min = iso(sat); sat.setDate(sat.getDate() + ((6 - sat.getDay() + 7) % 7 || 7)); $('day').value = iso(sat);
+function msg() {
+  const a = document.querySelector('[name=act]:checked')?.value || 'Surprise', d = $('day').value, h = $('hour').value;
+  const j = d && new Date(d + 'T12:00').toLocaleDateString('fr-CH', {weekday: 'long', day: 'numeric', month: 'long'});
+  $('msg').textContent = `Oui, je veux aller en date avec toi ! ${a}${j ? `, ${j}` : ''}${h ? ` à ${h.replace(':', 'h')}` : ''}. ♥`;
+}
+function accept(keep) {
+  open = true; $('oks').textContent = S[cur].ok; $('ok').hidden = false; stage.inert = true;
+  if (keep !== true) [...document.querySelectorAll('[name=act]')].forEach(r => r.checked = r.value === S[cur].act);
+  $('copy').textContent = 'Copier ma réponse'; msg(); $('okt').focus();
+}
+yes.addEventListener('click', accept);
+$('ok').addEventListener('input', msg);
+$('back').addEventListener('click', () => { open = false; $('ok').hidden = true; stage.inert = false; show(cur); yes.focus(); });
+$('copy').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText($('msg').textContent); $('copy').textContent = 'Copié, envoie-la vite'; }
+  catch { getSelection().selectAllChildren($('msg')); $('copy').textContent = 'Texte sélectionné, copie-le'; }
+});
+addEventListener('hashchange', () => show(location.hash.slice(1)));
+addEventListener('resize', () => { if (!no.hidden && !busy) { if (!n || cur === 'valse') { swap = false; yes.style.transform = 'none'; home(); } else flee({x, y}); } });
+document.fonts?.ready.then(() => { if (!n) home(); });
+
+const hot = window.claude?.hot;
+hot?.snapshot?.(() => ({cur, open, a: document.querySelector('[name=act]:checked')?.value, d: $('day').value, h: $('hour').value}));
+const start = d => { show(d?.cur || location.hash.slice(1)); if (d?.open) { document.querySelectorAll('[name=act]').forEach(r => r.checked = r.value === d.a); $('day').value = d.d; $('hour').value = d.h; accept(true); } };
+hot?.ready ? hot.ready(start) : start(hot?.data);
+}
+</script>
+</body>
+</html>
